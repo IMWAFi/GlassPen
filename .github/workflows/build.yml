@@ -1,0 +1,42 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build GlassPen.exe
+        shell: powershell
+        run: .\build.ps1
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GlassPen
+          path: bin/GlassPen.exe
+
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat > notes.md <<'EOF'
+          **Download `GlassPen.exe` below and run it. No installation needed.**
+          Windows 10 (2004 or later) or Windows 11.
+
+          If SmartScreen says *"Windows protected your PC"*, click **More info**, then **Run anyway**.
+
+          See the [README](https://github.com/${{ github.repository }}#readme) for usage, or the [Arabic guide](https://github.com/${{ github.repository }}/blob/main/README.ar.md) (الشرح بالعربي).
+          EOF
+          gh release create "$GITHUB_REF_NAME" bin/GlassPen.exe --title "GlassPen ${GITHUB_REF_NAME#v}" --notes-file notes.md

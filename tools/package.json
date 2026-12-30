@@ -1,0 +1,11 @@
+{
+  "name": "glasspen-assets",
+  "private": true,
+  "type": "module",
+  "description": "Generates src/Icons.cs and assets/app.ico (see gen-assets.mjs)",
+  "scripts": { "assets": "node gen-assets.mjs" },
+  "dependencies": {
+    "@fluentui/svg-icons": "^1.1.300",
+    "@resvg/resvg-js": "^2.6.2"
+  }
+}
